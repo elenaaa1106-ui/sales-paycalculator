@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>業務薪資儀表板</title>
+<meta name="claude:search" content="業務薪資與預算儀表板：輸入每位業務的底薪、P5 據點數與營業額，計算月獎金、季獎金、年終與團隊年度預算及雇主成本。類似薪酬試算表、佣金計算器。">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1d2330;--mu:#677084;--ac:#2f5bd8;--ac2:#e8eefc;--bd:#e1e5ec;--g1:#2f5bd8;--g2:#16a34a;--g3:#f59e0b;--g4:#a855f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--tx:#e8ebf2;--mu:#98a1b3;--ac:#7aa2ff;--ac2:#242c45;--bd:#2c3347}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2030;--tx:#e8ebf2;--mu:#98a1b3;--ac:#7aa2ff;--ac2:#242c45;--bd:#2c3347}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:20px;margin:4px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mu)}
+input,select{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi div{background:var(--ac2);border-radius:10px;padding:10px}.kpi b{display:block;font-size:18px}.mu{color:var(--mu);font-size:12px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:14px 0 6px;background:var(--bd)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu)}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 7px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:600;font-size:12px}
+.sc{overflow-x:auto}.sc input{margin:0;padding:6px;width:84px;text-align:right}.sc td:first-child input{width:72px;text-align:left}
+.tot td{font-weight:700;border-top:2px solid var(--bd)}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 14px;border-radius:9px;font:inherit;cursor:pointer;width:auto}
+.x{padding:4px 9px;color:var(--mu)}.note{font-size:12px;color:var(--mu);margin-top:8px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer}.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}.big{font-size:34px;font-weight:700;color:var(--ac);line-height:1.1}[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.two .card{margin:0}
+</style></head><body><div class="w">
+<h1>🧮 業務薪資儀表板</h1>
+<div class="sub">輸入每位業務的底薪、各季 P5 據點數與營業額，立即看個人薪資與團隊預算。試算僅供參考。</div>
+<div class="tabs"><button class="on" data-t="a">個人試算</button><button data-t="b">主管：團隊預算</button><button data-t="c">參數設定</button></div>
+<div id="a"><div class="card"><h2>輸入你的數字</h2><div class="g"><label>月底薪（不含津貼）<input id="pb" type="number" min="0" value="34000"></label><label>月津貼<input id="pa" type="number" min="0" value="1000"></label><label>Q1 P5 家數<input id="pq1" type="number" min="0" value="18"></label><label>Q2 P5 家數<input id="pq2" type="number" min="0" value="30"></label><label>Q3 P5 家數<input id="pq3" type="number" min="0" value="28"></label><label>Q4 P5 家數<input id="pq4" type="number" min="0" value="24"></label><label>既有客戶含接手營業額（年）<input id="po" type="number" min="0" value="0"></label><label>當年度客戶營業額（選填）<input id="pr" type="number" min="0" placeholder="空白＝P5 總數 × 平均年營業額"></label></div></div>
+<div class="card"><div class="mu">預估全年收入</div><div class="big" id="pt">-</div><div class="mu" id="pc"></div><div class="bar" id="pbar"></div><div class="lg"><span><i style="background:var(--g1)"></i>底薪＋津貼＋開發</span><span><i style="background:var(--g2)"></i>成交獎金（月）</span><span><i style="background:var(--g3)"></i>季獎金</span><span><i style="background:var(--g4)"></i>年終</span></div><div class="kpi" style="margin-top:12px"><div><span class="mu">月均收入</span><b id="pm"></b></div><div><span class="mu">獎金占比</span><b id="ps"></b></div><div><span class="mu">年終月數</span><b id="pn"></b></div><div><span class="mu">P5 總數</span><b id="pp"></b></div></div></div>
+<div class="card"><h2>收入明細</h2><table id="dt"></table><div class="note" id="nx"></div></div>
+<div class="card"><h2>各季發放</h2><div class="sc"><table id="pq"></table></div></div></div>
+<div id="b" hidden><div class="card"><div class="kpi">
+<div><span class="mu">團隊年度薪資合計</span><b id="k1"></b></div><div><span class="mu">雇主總成本（含負擔率）</span><b id="k2"></b></div>
+<div><span class="mu">P5 據點總數</span><b id="k3"></b></div><div><span class="mu">當年度客戶營業額</span><b id="k4"></b></div>
+<div><span class="mu">雇主成本占總營收</span><b id="k5"></b></div></div>
+<div class="bar" id="bar"></div>
+<div class="lg"><span><i style="background:var(--g1)"></i>底薪＋津貼＋開發</span><span><i style="background:var(--g2)"></i>成交獎金（月）</span><span><i style="background:var(--g3)"></i>季獎金</span><span><i style="background:var(--g4)"></i>年終</span></div></div>
+
+<div class="card"><h2>團隊明細</h2><div class="sc"><table id="tm"></table></div>
+<div style="margin-top:10px"><button class="btn" id="add">＋ 新增業務</button></div>
+<div class="note">營業額欄空白＝自動以「P5 總數 × 平均每家年營業額」估算；有填就以填的為準。既有營業額含接手客戶，年度總額，季獎金平均分 4 季。</div></div>
+
+<div class="card"><h2>團隊預算（依發放時點）</h2><div class="sc"><table id="qt"></table></div><div class="note">年終歸入第 4 季。</div></div></div>
+<div id="c" hidden><div class="card"><h2>參數設定</h2><div class="g" id="pg"></div>
+<div style="margin-top:12px"><button class="btn" id="rs">還原預設值</button></div>
+<div class="note">年終以「底薪（不含津貼）× 月數」計算，月數依當年度客戶營業額達到的最高級距決定。季度達標：該季 P5 數達標，該季每家額外加發。</div></div>
+</div>
+</div>
+<script>
+const DEF={dev:1200,deal:1000,qt1:18,qt2:30,qt3:28,qt4:24,qx:1000,rn:.01,rb:.01,avg:25000,er:.13,t1:2500000,m1:1,t2:2750000,m2:1.5,t3:3000000,m3:2,t4:3250000,m4:2.5,t5:3500000,m5:3,t6:3750000,m6:3.5};
+let P={...DEF};
+const K=Object.keys(DEF),LB={dev:'開發獎金（元／月）',deal:'每家 P5 成交獎金（元，月發）',qt1:'Q1 P5 達標數（家）',qt2:'Q2 P5 達標數（家）',qt3:'Q3 P5 達標數（家）',qt4:'Q4 P5 達標數（家）',qx:'達標後每家額外（元，季發）',rn:'當年度客戶營業額分潤率（季發）',rb:'既有客戶含接手分潤率（季發）',avg:'平均每家年營業額（自動估算用）',er:'雇主負擔率',t1:'年終級距 1：營業額達（元）',m1:'級距 1 年終月數',t2:'年終級距 2：營業額達（元）',m2:'級距 2 年終月數',t3:'年終級距 3：營業額達（元）',m3:'級距 3 年終月數',t4:'年終級距 4：營業額達（元）',m4:'級距 4 年終月數',t5:'年終級距 5：營業額達（元）',m5:'級距 5 年終月數',t6:'年終級距 6：營業額達（元）',m6:'級距 6 年終月數'};
+const $=id=>document.getElementById(id),f=x=>Math.round(x).toLocaleString('zh-TW'),w=x=>(x/1e4).toFixed(1)+' 萬';
+$('pg').innerHTML=K.map(k=>`<label>${LB[k]}<input data-p="${k}" type="number" step="any" value="${P[k]}"></label>`).join('');
+const KS=['b','a','q1','q2','q3','q4','o','r'];
+let TEAM=[['業務A',35000,0,18,30,28,24,5000000,''],['業務B',35000,0,18,30,28,24,5000000,''],['業務C',38000,0,18,30,28,24,2000000,''],['業務D',35000,0,5,20,21,15,0,'']];
+const TI=()=>[1,2,3,4,5,6].map(i=>[P['t'+i],P['m'+i]]);
+function calc(p){
+ const q=[p.q1,p.q2,p.q3,p.q4],n=q[0]+q[1]+q[2]+q[3],rev=p.r>0?p.r:n*P.avg;
+ const ex=q.reduce((a,x,i)=>a+(x>=P['qt'+(i+1)]?x*P.qx:0),0),rnb=rev*P.rn,rbb=p.o*P.rb;
+ const qb=q.map((x,i)=>rev*(n?x/n:.25)*P.rn+p.o/4*P.rb+(x>=P['qt'+(i+1)]?x*P.qx:0));
+ let m=0;TI().forEach(([t,v])=>{if(rev>=t)m=v});
+ const fix=(p.b+p.a+P.dev)*12,deal=n*P.deal,ye=m*p.b,qs=ex+rnb+rbb,total=fix+deal+qs+ye;
+ return{q,n,rev,qb,ex,rnb,rbb,qs,m,fix,deal,ye,total,cost:total*(1+P.er)};
+}
+function buildTeam(){$('tm').innerHTML='<tr><th>業務</th><th>月底薪</th><th>月津貼</th><th>Q1 P5</th><th>Q2 P5</th><th>Q3 P5</th><th>Q4 P5</th><th>既有營業額（年）</th><th>當年度營業額（選填）</th><th>營業額</th><th>年終月數</th><th>年薪</th><th>雇主成本</th><th></th></tr>'+TEAM.map((r,j)=>`<tr data-r="${j}"><td><input data-n value="${r[0]}"></td>${KS.map((k,m)=>`<td><input data-k="${k}" type="number" value="${r[m+1]}"></td>`).join('')}<td class="o1"></td><td class="o2"></td><td class="o3"></td><td class="o4"></td><td><button class="btn x" data-del="${j}" title="刪除">✕</button></td></tr>`).join('')+'<tr class="tot"><td id="tc">合計</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td id="s1"></td><td></td><td id="s3"></td><td id="s4"></td><td></td></tr>'}
+function rows(){return[...document.querySelectorAll('#tm tr[data-r]')].map(tr=>{const o={name:tr.querySelector('[data-n]').value};KS.forEach(k=>o[k]=Math.max(+tr.querySelector(`[data-k=${k}]`).value||0,0));return o})}
+function snap(){TEAM=[...document.querySelectorAll('#tm tr[data-r]')].map(tr=>[tr.querySelector('[data-n]').value,...KS.map(k=>tr.querySelector(`[data-k=${k}]`).value)])}
+buildTeam();
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){snap();TEAM.splice(+d.dataset.del,1);buildTeam();render()}});
+$('add').onclick=()=>{snap();TEAM.push(['業務'+(TEAM.length+1),36000,0,0,0,0,0,0,'']);buildTeam();render()};
+const num=id=>Math.max(+$(id).value||0,0),cl=['--g1','--g2','--g3','--g4'];
+const bar=(el,c,t)=>{$(el).innerHTML=[c.fix,c.deal,c.qs,c.ye].map((v,k)=>`<div style="width:${t?v/t*100:0}%;background:var(${cl[k]})"></div>`).join('')};
+function qhtml(R,C){let T=[0,0,0,0,0],h='<tr><th>季度</th><th>固定（底薪＋津貼＋開發）</th><th>成交獎金</th><th>季獎金</th><th>年終</th><th>合計</th></tr>';
+ for(let i=0;i<4;i++){const a=R.reduce((s,r)=>s+(r.b+r.a+P.dev)*3,0),b=C.reduce((s,c)=>s+c.q[i]*P.deal,0),c=C.reduce((s,x)=>s+x.qb[i],0),d=i==3?C.reduce((s,x)=>s+x.ye,0):0,t=a+b+c+d;[a,b,c,d,t].forEach((v,k)=>T[k]+=v);h+=`<tr><td>Q${i+1}</td><td>${f(a)}</td><td>${f(b)}</td><td>${f(c)}</td><td>${f(d)}</td><td>${f(t)}</td></tr>`}
+ return h+`<tr class="tot"><td>全年</td>${T.map(v=>`<td>${f(v)}</td>`).join('')}</tr><tr><td>雇主成本</td><td colspan="4"></td><td>${f(T[4]*(1+P.er))}</td></tr>`}
+function render(){
+ document.querySelectorAll('[data-p]').forEach(e=>{const v=parseFloat(e.value);if(!isNaN(v))P[e.dataset.p]=v});
+ const p={b:num('pb'),a:num('pa'),q1:num('pq1'),q2:num('pq2'),q3:num('pq3'),q4:num('pq4'),o:num('po'),r:num('pr')},c=calc(p);
+ $('pt').textContent='NT$ '+f(c.total);$('pc').textContent='雇主總成本約 NT$ '+f(c.cost)+'（負擔率 '+(P.er*100).toFixed(0)+'%）';bar('pbar',c,c.total);
+ $('pm').textContent='NT$ '+f(c.total/12);$('ps').textContent=c.total?((c.total-(p.b+p.a)*12)/c.total*100).toFixed(1)+'%':'-';$('pn').textContent=c.m+' 個月';$('pp').textContent=c.n+' 家';
+ $('dt').innerHTML=[['底薪（月 '+f(p.b)+' × 12）',p.b*12],['津貼（月 '+f(p.a)+' × 12）',p.a*12],['開發獎金（月 '+f(P.dev)+' × 12）',P.dev*12],['成交獎金（'+c.n+' 家 × '+f(P.deal)+'）',c.deal],['季度達標額外（每家 '+f(P.qx)+'）',c.ex],['當年度客戶營業額分潤（'+f(c.rev)+' × '+(P.rn*100)+'%）',c.rnb],['既有客戶含接手分潤（'+f(p.o)+' × '+(P.rb*100)+'%）',c.rbb],['年終（底薪 × '+c.m+' 個月）',c.ye]].map(x=>`<tr><td>${x[0]}</td><td>NT$ ${f(x[1])}</td></tr>`).join('')+`<tr class="tot"><td>全年合計</td><td>NT$ ${f(c.total)}</td></tr>`;
+ const nx=TI().find(([t])=>t>c.rev);
+ $('nx').textContent=nx?'再 '+f(nx[0]-c.rev)+' 元營業額（約 '+Math.ceil((nx[0]-c.rev)/P.avg)+' 家 P5）可升到年終 '+nx[1]+' 個月。':'已達最高年終級距。';
+ $('pq').innerHTML=qhtml([p],[c]);
+ const R=rows(),C=R.map(calc),S=k=>C.reduce((a,x)=>a+x[k],0);
+ document.querySelectorAll('#tm tr[data-r]').forEach((tr,j)=>{const x=C[j];tr.querySelector('.o1').textContent=f(x.rev);tr.querySelector('.o2').textContent=x.m;tr.querySelector('.o3').textContent=f(x.total);tr.querySelector('.o4').textContent=f(x.cost)});
+ const Tot=S('total'),Cost=S('cost'),Rev=S('rev'),Old=R.reduce((a,r)=>a+r.o,0);
+ $('tc').textContent='合計（'+R.length+' 位）';$('s1').textContent=f(Rev);$('s3').textContent=f(Tot);$('s4').textContent=f(Cost);
+ $('k1').textContent='NT$ '+f(Tot);$('k2').textContent='NT$ '+f(Cost);$('k3').textContent=S('n')+' 家';$('k4').textContent=w(Rev);
+ $('k5').textContent=Rev+Old>0?(Cost/(Rev+Old)*100).toFixed(1)+'%':'-';
+ bar('bar',{fix:S('fix'),deal:S('deal'),qs:S('qs'),ye:S('ye')},Tot);
+ $('qt').innerHTML=qhtml(R,C);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['a','b','c'].forEach(k=>$(k).hidden=k!==b.dataset.t)});
+document.addEventListener('input',render);
+$('rs').onclick=()=>{P={...DEF};document.querySelectorAll('[data-p]').forEach(e=>e.value=DEF[e.dataset.p]);render()};
+render();
+</script></body></html>
